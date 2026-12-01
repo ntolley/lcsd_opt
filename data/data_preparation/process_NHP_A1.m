@@ -37,10 +37,15 @@ compare_lab_surface = true;  % also compare our surface ERP with the lab's own
 spacing_mm  = 0.1;         % distance between contacts (mm) -> CSD in uV/mm^2
 
 epoch_ms    = [-100 200];  % epoch around each tone (ms)
-baseline_ms = [-100 -50];  % baseline (ms): before the small rise that starts
-                           % ~25 ms before the tone, and 525-575 ms after the
-                           % previous tone (its response is over by then)
-plot_ms     = [-50 200];   % time window shown in the figures (ms)
+baseline_ms = [-25 0];     % baseline (ms), for ALL signals (LFP, CSD, MUA, surface),
+                           % the +/- n_sd SD bands, the MUA z-score and the LFP
+                           % polarity. Same window as the lab's online average
+                           % (craw.avg.surface starts at -25 ms), so the curves
+                           % can be compared directly. It includes the small rise
+                           % that starts ~25-50 ms before the tone.
+                           % Previous choice: [-100 -50] (before that rise,
+                           % 525-575 ms after the previous tone).
+plot_ms     = [-100 200];   % time window shown in the figures (ms)
 lfp_bar     = 100;         % scale bar of the LFP traces (uV); [] = automatic round value
 mua_bar     = [];          % scale bar of the MUA traces (uV); [] = automatic round value
 
@@ -276,7 +281,7 @@ for k = 1:size(sessions, 1)
             for m = 1:numel(signed) - 1
                 c1 = signed(m);  c2 = signed(m + 1);
                 if (c2 - c1 - 1) <= inv_gap && lfp_sign(c1, t) ~= lfp_sign(c2, t)
-                    inv_list(end+1, :) = [c1, c2, t]; %#ok<AGROW>
+                    inv_list(end+1, :) = [c1, c2, t]; 
                 end
             end
         end
@@ -291,7 +296,7 @@ for k = 1:size(sessions, 1)
                 for r = 1:numel(breaks) - 1
                     t1 = ti(breaks(r) + 1);  t2 = ti(breaks(r + 1));
                     inv_runs(end+1, :) = [pairs(p, :), mean(pairs(p, :)), ...
-                        t_ms(t1), t_ms(t2), (t2 - t1 + 1) * 1000 / fs]; %#ok<AGROW>
+                        t_ms(t1), t_ms(t2), (t2 - t1 + 1) * 1000 / fs]; 
                 end
             end
         end
@@ -407,6 +412,8 @@ for k = 1:size(sessions, 1)
                 set(get(gca, 'Title'), 'Color', 'k');
                 set(legend, 'TextColor', 'k');
                 print(fig3, fullfile(outdir, [session ' surface timing check.png']), '-dpng', '-r300');
+
+                
             end
         end
 
