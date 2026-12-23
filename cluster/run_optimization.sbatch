@@ -20,6 +20,7 @@
 
 NOTEBOOK=${1:-erp_mua_csd}                     # notebook name, without .ipynb
 export CLUSTER_RUN=${CLUSTER_RUN:-1}           # 1 = full run, 0 = quick test
+PIXI_ENV=${PIXI_ENV:-default}                  # default = Jones notebooks, duecker = Duecker notebook
 
 # keep the libraries from starting extra threads inside each parallel simulation
 export OMP_NUM_THREADS=1
@@ -29,11 +30,11 @@ export MPLBACKEND=Agg                          # figures are only saved, not sho
 export PYTHONNOUSERSITE=1                      # ignore packages in ~/.local: use only the pixi environment
 
 echo "Job $SLURM_JOB_ID on $(hostname), $SLURM_CPUS_PER_TASK cores"
-echo "Notebook: $NOTEBOOK.ipynb, CLUSTER_RUN=$CLUSTER_RUN"
+echo "Notebook: $NOTEBOOK.ipynb, CLUSTER_RUN=$CLUSTER_RUN, pixi environment: $PIXI_ENV"
 echo "Start: $(date)"
 
 cd "$SLURM_SUBMIT_DIR/notebooks"
 mkdir -p ../results
-pixi run python ../cluster/run_notebook.py "$NOTEBOOK.ipynb"
+pixi run -e "$PIXI_ENV" python ../cluster/run_notebook.py "$NOTEBOOK.ipynb"
 
 echo "End: $(date)"

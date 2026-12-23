@@ -35,7 +35,7 @@ mua_L5_contact  = 16;      % -> HNN layer 5
 % contacts 2-22 (21 channels): the CSD at contact k is computed from
 % contacts k-1, k, k+1 and is centred on contact k, so it has the same
 % depth as contact k. (In the 21-channel CSD plots, contact k is channel k-1.)
-csd_contacts = [6 8 15 19];
+csd_contacts = [6 8 16];
 
 % Depth of the CSD contacts
 spacing_um = 100;          % real distance between contacts in the monkey (um)
